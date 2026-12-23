@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaSkill — Интерактивный отчёт: собственный отдел продаж vs аутсорсинг</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0B2239',
+              800: '#13314E',
+              700: '#1D4468',
+            },
+            mint: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    /* Custom range slider */
+    input[type='range'].nova-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type='range'].nova-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0B2239;
+      border: 3px solid #14B8A6;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(11, 34, 57, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type='range'].nova-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+    }
+    input[type='range'].nova-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0B2239;
+      border: 3px solid #14B8A6;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(11, 34, 57, 0.25);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-mint-100 selection:text-navy-900">
+
+  <!-- Sticky Top Navigation (Compact, Single-Row) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-navy-900 flex items-center justify-center text-mint-500 font-extrabold text-sm shrink-0">N</span>
+        <span class="font-bold text-navy-900 tracking-tight truncate">NovaSkill</span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-mint-50 text-mint-700 border border-mint-200">
+          Отчёт Q2–Q3 2026
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-5 text-xs font-medium text-slate-600">
+        <a href="#dynamics" class="hover:text-navy-900 transition">Динамика</a>
+        <a href="#outsourcing" class="hover:text-navy-900 transition">Аутсорс и SLA</a>
+        <a href="#funnel" class="hover:text-navy-900 transition">Воронка</a>
+        <a href="#staffing" class="hover:text-navy-900 transition">Расчёт штата</a>
+        <a href="#verdict" class="hover:text-navy-900 transition">Вывод</a>
+      </nav>
+
+      <button
+        type="button"
+        id="openRecBtnTop"
+        class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm shrink-0 cursor-pointer"
+      >
+        Показать рекомендацию
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 sm:space-y-16">
+
+    <!-- BLOCK 1: HERO & VERDICT BANNER -->
+    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
+        <div class="space-y-4 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mint-50 text-mint-700 text-xs font-semibold border border-mint-200/80">
+            <span class="w-2 h-2 rounded-full bg-mint-600"></span>
+            Задача №1 · Решение по модели продаж
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-navy-900 tracking-tight leading-tight">
+            Стоит ли переводить продажи NovaSkill с аутсорсинга на собственный отдел?
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Поток вырос в <strong class="text-navy-900">1,9×</strong> за лето (с 92 до 176 тёплых контактов/день), <strong class="text-navy-900">64%</strong> лидов идут вечером (18:30–22:30), а медиана первого ответа достигла <strong class="text-navy-900">8 ч 40 мин</strong>. Рекомендуем <strong class="text-mint-700">поэтапный гибридный переход</strong> в свой отдел с сохранением внешней подстраховки на пиках запусков.
+          </p>
+        </div>
+
+        <!-- Executive Verdict Card (30-sec scan) -->
+        <div class="lg:w-80 shrink-0 rounded-2xl bg-navy-900 text-white p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="text-xs uppercase tracking-wider text-mint-100/90 font-semibold">Управленческий вердикт</div>
+            <div class="text-xl font-bold leading-snug">Переходить поэтапно</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Своя вечерняя смена закрывает SLA и конверсию; аутсорсинг остаётся буфером на 2-дневные пики запусков (до 690 контактов).
+            </p>
+          </div>
+          <button
+            type="button"
+            id="openRecBtnHero"
+            class="w-full py-2.5 px-4 rounded-xl bg-mint-500 hover:bg-mint-600 text-navy-900 font-bold text-sm transition cursor-pointer"
+          >
+            Показать рекомендацию
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Period Switcher + Live KPI Strip -->
+      <div class="mt-8 pt-6 border-t border-slate-100 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs sm:text-sm font-semibold text-navy-900">
+            Период наблюдения (отдел работает 7/7, июнь–август 2026):
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start sm:self-auto" role="group" aria-label="Переключатель периода">
+            <button type="button" data-period="june" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Июнь</button>
+            <button type="button" data-period="july" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Июль</button>
+            <button type="button" data-period="august" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Август</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+            <div class="text-xs text-slate-500 font-medium">Тёплые контакты / день</div>
+            <div id="kpiWarm" class="mt-1 text-2xl sm:text-3xl font-extrabold text-navy-900 tabular-nums">176</div>
+            <div id="kpiWarmDelta" class="mt-1 text-xs font-semibold text-mint-700">+91% к июню</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+            <div class="text-xs text-slate-500 font-medium">Горячие заявки / день</div>
+            <div id="kpiHot" class="mt-1 text-2xl sm:text-3xl font-extrabold text-navy-900 tabular-nums">18</div>
+            <div id="kpiRatio" class="mt-1 text-xs font-medium text-slate-600">1 горячая ≈ 9,8 тёплых</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+            <div class="text-xs text-slate-500 font-medium">Вечерний пик (18:30–22:30)</div>
+            <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-navy-900 tabular-nums">64%</div>
+            <div class="mt-1 text-xs font-medium text-slate-600">7 дней / нед · запуск 2 дня</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+            <div class="text-xs text-slate-500 font-medium">Медиана 1-го касания</div>
+            <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-amber-700 tabular-nums">8 ч 40 м</div>
+            <div class="mt-1 text-xs font-medium text-slate-600">6% ≤ 15 мин · 65% автобот</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 2: DYNAMICS & LAUNCH PEAKS -->
+    <section id="dynamics" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mint-700">Блок 2 · Динамика и пики</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy-900 mt-1">Рост потока и нагрузка живых запусков</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Выбранный месяц подсвечен на графике; правая панель фиксирует разрыв между обычным днём и запуском.
+          </p>
+        </div>
+        <div id="selectedPeriodBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-semibold self-start md:self-auto">
+          Фокус: Август 2026
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 h-64 sm:h-72 relative">
+          <canvas id="dynamicsChart"></canvas>
+        </div>
+        <div class="lg:col-span-4 space-y-3">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-xs font-semibold text-slate-500">Живой запуск (среднее)</div>
+            <div class="text-2xl font-extrabold text-navy-900 tabular-nums mt-0.5">420 <span class="text-sm font-medium text-slate-500">конт./день</span></div>
+            <p class="text-xs text-slate-600 mt-1">Пиковая нагрузка длится в среднем 2 дня.</p>
+          </div>
+          <div class="rounded-2xl border border-mint-200 bg-mint-50/70 p-4">
+            <div class="text-xs font-semibold text-mint-700">Максимальный пик запуска</div>
+            <div class="text-2xl font-extrabold text-navy-900 tabular-nums mt-0.5">690 <span class="text-sm font-medium text-slate-600">конт./день</span></div>
+            <p class="text-xs text-slate-700 mt-1">До <strong>86 горячих заявок/день</strong> — в 4,8× выше августа.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-600">
+            Выбранный месяц: <strong id="periodSummaryText" class="text-navy-900">176 тёплых и 18 горячих в день</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 3: OUTSOURCING EFFICIENCY & SLA -->
+    <section id="outsourcing" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-mint-700">Блок 3 · Текущий аутсорсинг и SLA</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-navy-900 mt-1">Потери скорости на входе при формальной загрузке</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          В штате подрядчика 12 менеджеров, но в смене в среднем 9,2. При этом 65% сообщений сначала встречает автобот.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Activity metrics -->
+        <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
+          <h3 class="text-sm font-bold text-navy-900 uppercase tracking-wide">Активность менеджера в день</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-50 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500">В штате / в смене</div>
+              <div class="text-lg font-extrabold text-navy-900 tabular-nums mt-0.5">12 / 9,2</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500">Попыток звонка</div>
+              <div class="text-lg font-extrabold text-navy-900 tabular-nums mt-0.5">96</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500">Сообщений</div>
+              <div class="text-lg font-extrabold text-navy-900 tabular-nums mt-0.5">118</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500">Телефон (с гудками)</div>
+              <div class="text-lg font-extrabold text-navy-900 tabular-nums mt-0.5">128 мин</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 col-span-2">
+              <div class="text-[11px] text-slate-500">Зафиксированная активность</div>
+              <div class="text-lg font-extrabold text-navy-900 tabular-nums mt-0.5">6,2 ч / день</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLA bars -->
+        <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
+          <h3 class="text-sm font-bold text-navy-900 uppercase tracking-wide">Скорость первого касания</h3>
+          <div class="space-y-3.5">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">Ответ за 15 минут (горячий SLA)</span>
+                <span class="text-navy-900 tabular-nums">6%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full" style="width: 6%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">Ответ за 3 рабочих часа</span>
+                <span class="text-navy-900 tabular-nums">34%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-navy-700 rounded-full" style="width: 34%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">Сначала отвечает только автобот</span>
+                <span class="text-mint-700 tabular-nums">65%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-mint-500 rounded-full" style="width: 65%"></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 pt-1">
+            Медиана первого ответа — <strong class="text-navy-900">8 ч 40 мин</strong>: вечерний поток (64%) остывает до утра.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 4: FUNNEL COMPARISON -->
+    <section id="funnel" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mint-700">Блок 4 · Воронка конверсий</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy-900 mt-1">Конверсия на 100 обращений</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Горячие заявки оплачивают в 6,1× чаще тёплых контактов — потеря скорости на них бьёт по выручке сильнее всего.
+          </p>
+        </div>
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start sm:self-auto" role="group" aria-label="Переключатель воронки">
+          <button type="button" data-funnel="warm" class="funnel-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Тёплые контакты</button>
+          <button type="button" data-funnel="hot" class="funnel-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Горячие заявки</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 h-64 relative">
+          <canvas id="funnelChart"></canvas>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-500">Начали диалог</div>
+              <div id="funnelStep1" class="text-xl font-extrabold text-navy-900 tabular-nums">64</div>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">из 100</span>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-500">Заказ / предоплата</div>
+              <div id="funnelStep2" class="text-xl font-extrabold text-navy-900 tabular-nums">18</div>
+            </div>
+            <span id="funnelConv2" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-mint-50 text-mint-700 border border-mint-200">28,1% к диалогу</span>
+          </div>
+          <div class="rounded-2xl border border-mint-200 bg-mint-50/60 p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-mint-700 font-semibold">Оплатили за 14 дней</div>
+              <div id="funnelStep3" class="text-xl font-extrabold text-navy-900 tabular-nums">7</div>
+            </div>
+            <span id="funnelConv3" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-navy-900 text-white">7,0% к входу</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 5: INTERACTIVE STAFFING CALCULATOR -->
+    <section id="staffing" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-mint-700">Блок 5 · Расчёт штата и сценарии смены</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-navy-900 mt-1">Интерактивный симулятор нагрузки</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Допущения: нужно <strong>48 полезных ч/день</strong>, 1 менеджер = <strong>7 ч/смену</strong> (базовая потребность 48 / 7 ≈ <strong>6,86 → 7 чел.</strong> в смене, 7/7 работа отдела, 6 смен/нед у сотрудника).
+        </p>
+      </div>
+
+      <!-- Slider & Quick Scenario Buttons -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <label for="shiftSlider" class="text-sm font-bold text-navy-900">
+              Менеджеров в смене: <span id="shiftValue" class="text-mint-700 text-xl tabular-nums ml-1">7</span>
+            </label>
+            <p class="text-xs text-slate-500">Перетащите слайдер (4–16) или выберите готовый сценарий</p>
+          </div>
+          <span id="statusBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold self-start sm:self-auto bg-mint-100 text-mint-700 border border-mint-300">
+            <span class="w-2 h-2 rounded-full bg-mint-600"></span>
+            Баланс
+          </span>
+        </div>
+
+        <input id="shiftSlider" type="range" min="4" max="16" value="7" class="nova-slider w-full" />
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-shift="5" class="shift-preset px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-navy-900 transition cursor-pointer">5 (дефицит)</button>
+          <button type="button" data-shift="7" class="shift-preset px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-navy-900 transition cursor-pointer">7 (база 48 ч)</button>
+          <button type="button" data-shift="9" class="shift-preset px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-navy-900 transition cursor-pointer">9 (как тек. ср. 9,2)</button>
+          <button type="button" data-shift="12" class="shift-preset px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-navy-900 transition cursor-pointer">12 (резерв)</button>
+          <button type="button" data-shift="16" class="shift-preset px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-navy-900 transition cursor-pointer">16 (пик запуска)</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500">Нагрузка на 1 менеджера</div>
+            <div id="loadPerManager" class="text-2xl font-extrabold text-navy-900 tabular-nums mt-1">6,86 ч</div>
+            <div id="loadVsNorm" class="text-xs text-slate-600 mt-1">98% от нормы 7,0 ч/смену</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500">Покрытие потребности 48 ч</div>
+            <div id="coverageShare" class="text-2xl font-extrabold text-navy-900 tabular-nums mt-1">102%</div>
+            <div id="capacityHours" class="text-xs text-slate-600 mt-1">Суммарно 49,0 ч полезной работы</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500">Комментарий к сценарию</div>
+            <div id="scenarioNote" class="text-xs sm:text-sm font-medium text-slate-700 mt-1 leading-snug">
+              Оптимальный базовый коридор под обычный поток без резерва на запуски.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transparent FTE & Reserve Reference Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="text-xs font-semibold text-slate-500">Расчётная потребность (смены)</div>
+          <div class="text-2xl font-extrabold text-navy-900 tabular-nums mt-1">~6,9 → 7 чел.</div>
+          <p class="text-xs text-slate-600 mt-2">48 полезных ч/день ÷ 7 ч/смену = 6,86 менеджера в смене.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 p-5">
+          <div class="text-xs font-semibold text-slate-500">Базовый штат (5/2 · 7/7 покрытие)</div>
+          <div class="text-2xl font-extrabold text-navy-900 tabular-nums mt-1">10–12 FTE</div>
+          <p class="text-xs text-slate-600 mt-2">Поправка на сменность 7/7 и ротацию (при 6 сменах/нед нагрузка ниже).</p>
+        </div>
+        <div class="rounded-2xl border border-mint-200 bg-mint-50/50 p-5">
+          <div class="text-xs font-semibold text-mint-700">Штат с резервом и пиками</div>
+          <div class="text-2xl font-extrabold text-navy-900 tabular-nums mt-1">14–16 чел.</div>
+          <p class="text-xs text-slate-700 mt-2">Отпуска, больничные и 2-дневные запуски (420–690 контактов/день).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 6: EXECUTIVE DECISION & NEXT STEPS -->
+    <section id="verdict" class="bg-navy-900 text-white rounded-3xl p-6 sm:p-10 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-mint-100">Блок 6 · Управленческий вывод</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Переходить к собственному отделу поэтапно — с гибридной подстраховкой
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Полный отказ от аутсорсинга в один день рискован на 2-дневных запусках (до 690 контактов), но сохранение статус-кво фиксирует медленный вечерний SLA (8 ч 40 мин) и потерю горячих заявок.
+          </p>
+          <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs sm:text-sm">
+            <li class="rounded-2xl bg-white/10 p-4 border border-white/10">
+              <div class="font-bold text-mint-100">1. Вечерняя смена</div>
+              <div class="text-slate-200 mt-1">Ядро 7–9 чел. под 64% трафика с 18:30 до 22:30.</div>
+            </li>
+            <li class="rounded-2xl bg-white/10 p-4 border border-white/10">
+              <div class="font-bold text-mint-100">2. SLA ≤ 15 мин</div>
+              <div class="text-slate-200 mt-1">Живой вход на горячие заявки вместо 65% автобота.</div>
+            </li>
+            <li class="rounded-2xl bg-white/10 p-4 border border-white/10">
+              <div class="font-bold text-mint-100">3. Буфер запусков</div>
+              <div class="text-slate-200 mt-1">Аутсорс остаётся на 2-дневные пики до роста штата к 14–16.</div>
+            </li>
+          </ul>
+        </div>
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <button
+            type="button"
+            id="openRecBtnBottom"
+            class="w-full py-3.5 px-5 rounded-2xl bg-mint-500 hover:bg-mint-600 text-navy-900 font-extrabold text-sm sm:text-base transition cursor-pointer"
+          >
+            Показать рекомендацию
+          </button>
+          <p class="text-xs text-slate-400 text-center">
+            Открывает дорожную карту запуска (30 / 60 / 90 дней) и критерии перехода.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RECOMMENDATION MODAL -->
+  <div
+    id="recModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-900/70 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="recModalTitle"
+  >
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mint-700">Итоговое решение</span>
+          <h3 id="recModalTitle" class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-1">
+            Гибридный переход в свой отдел продаж
+          </h3>
+        </div>
+        <button
+          type="button"
+          id="closeRecBtn"
+          aria-label="Закрыть окно"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold flex items-center justify-center transition cursor-pointer shrink-0"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+        <div class="rounded-2xl bg-mint-50 border border-mint-200 p-4">
+          <div class="font-bold text-navy-900">Почему переходить стоит:</div>
+          <p class="mt-1">
+            Поток вырос до 176 тёплых и 18 горячих обращений/день, 64% приходят вечером, а аутсорсинг даёт медиану 8 ч 40 мин и лишь 6% ответов за 15 мин.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-bold text-navy-900">План внедрения (30 / 60 / 90 дней):</div>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li class="flex gap-2.5"><span class="font-bold text-mint-700 shrink-0">0–30 дн:</span><span>Наём первой смены (7–9 чел. с акцентом на слот 18:30–22:30), маршрутизация горячих заявок без автобота.</span></li>
+            <li class="flex gap-2.5"><span class="font-bold text-mint-700 shrink-0">31–60 дн:</span><span>Расширение до базового покрытия (10–12 FTE), перевод 70%+ рутины в свой отдел, аутсорс — только на пики.</span></li>
+            <li class="flex gap-2.5"><span class="font-bold text-mint-700 shrink-0">61–90 дн:</span><span>Масштабирование до 14–16 чел. с резервом под отпуска и 2-дневные запуски (до 690 контактов/день).</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button
+          type="button"
+          id="copyVerdictBtn"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition cursor-pointer"
+        >
+          Скопировать вывод для таблицы
+        </button>
+        <button
+          type="button"
+          id="closeRecBtnSecondary"
+          class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-sm font-semibold transition cursor-pointer"
+        >
+          Закрыть
+        </button>
+      </div>
+      <div id="copyFeedback" class="hidden text-xs font-semibold text-mint-700 text-center">
+        Краткий вывод скопирован в буфер обмена.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Source dataset aligned across all KPIs, charts, and staffing simulation
+      const PERIOD_DATA = {
+        june: {
+          label: 'Июнь',
+          warm: 92,
+          hot: 9,
+          ratio: '1 горячая ≈ 10,2 тёплых',
+          delta: 'База наблюдения',
+          summary: '92 тёплых и 9 горячих в день',
+          index: 0,
+        },
+        july: {
+          label: 'Июль',
+          warm: 127,
+          hot: 14,
+          ratio: '1 горячая ≈ 9,1 тёплых',
+          delta: '+38% к июню',
+          summary: '127 тёплых и 14 горячих в день',
+          index: 1,
+        },
+        august: {
+          label: 'Август',
+          warm: 176,
+          hot: 18,
+          ratio: '1 горячая ≈ 9,8 тёплых',
+          delta: '+91% к июню',
+          summary: '176 тёплых и 18 горячих в день',
+          index: 2,
+        },
+      };
+
+      const FUNNEL_DATA = {
+        warm: {
+          labels: ['Начали диалог', 'Заказ / предоплата', 'Оплатили за 14 дней'],
+          values: [64, 18, 7],
+          step1: '64',
+          step2: '18',
+          step3: '7',
+          conv2: '28,1% к диалогу',
+          conv3: '7,0% к входу',
+          color: '#0B2239',
+        },
+        hot: {
+          labels: ['Начали диалог', 'Заказ / предоплата', 'Оплатили за 14 дней'],
+          values: [82, 61, 43],
+          step1: '82',
+          step2: '61',
+          step3: '43',
+          conv2: '74,4% к диалогу',
+          conv3: '43,0% к входу',
+          color: '#0D9488',
+        },
+      };
+
+      let activePeriod = 'august';
+      let activeFunnel = 'warm';
+
+      // Initialize Chart.js: Dynamics
+      const dynamicsCtx = document.getElementById('dynamicsChart').getContext('2d');
+      const dynamicsChart = new Chart(dynamicsCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Июнь', 'Июль', 'Август', 'Запуск (ср.)', 'Запуск (пик)'],
+          datasets: [
+            {
+              label: 'Новые тёплые контакты / день',
+              data: [92, 127, 176, 420, 690],
+              backgroundColor: ['#94A3B8', '#94A3B8', '#0B2239', '#5EEAD4', '#0D9488'],
+              borderRadius: 10,
+              maxBarThickness: 56,
+            },
+            {
+              label: 'Горячие заявки / день',
+              data: [9, 14, 18, null, 86],
+              type: 'line',
+              borderColor: '#F59E0B',
+              backgroundColor: '#F59E0B',
+              borderWidth: 3,
+              pointRadius: 5,
+              tension: 0.25,
+              yAxisID: 'y',
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: { font: { family: 'Inter', size: 11 } },
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11 } },
+            },
+          },
+        },
+      });
+
+      // Initialize Chart.js: Funnel
+      const funnelCtx = document.getElementById('funnelChart').getContext('2d');
+      const funnelChart = new Chart(funnelCtx, {
+        type: 'bar',
+        data: {
+          labels: FUNNEL_DATA.warm.labels,
+          datasets: [
+            {
+              label: 'Из 100 обращений',
+              data: FUNNEL_DATA.warm.values,
+              backgroundColor: ['#0B2239', '#1D4468', '#0D9488'],
+              borderRadius: 10,
+              maxBarThickness: 64,
+            },
+          ],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: '#F1F5F9' },
+              ticks: { font: { family: 'Inter', size: 11 } },
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 12, weight: 600 } },
+            },
+          },
+        },
+      });
+
+      function renderPeriod() {
+        const d = PERIOD_DATA[activePeriod];
+        document.getElementById('kpiWarm').textContent = d.warm;
+        document.getElementById('kpiWarmDelta').textContent = d.delta;
+        document.getElementById('kpiHot').textContent = d.hot;
+        document.getElementById('kpiRatio').textContent = d.ratio;
+        document.getElementById('selectedPeriodBadge').textContent = `Фокус: ${d.label} 2026`;
+        document.getElementById('periodSummaryText').textContent = d.summary;
+
+        document.querySelectorAll('.period-btn').forEach((btn) => {
+          const isActive = btn.dataset.period === activePeriod;
+          btn.className = `period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
+            isActive
+              ? 'bg-navy-900 text-white shadow-sm'
+              : 'text-slate-600 hover:text-navy-900'
+          }`;
+        });
+
+        // Highlight active month bar in dynamics chart
+        const colors = ['#CBD5E1', '#CBD5E1', '#CBD5E1', '#99F6E4', '#0D9488'];
+        colors[d.index] = '#0B2239';
+        dynamicsChart.data.datasets[0].backgroundColor = colors;
+        dynamicsChart.update();
+      }
+
+      function renderFunnel() {
+        const f = FUNNEL_DATA[activeFunnel];
+        document.getElementById('funnelStep1').textContent = f.step1;
+        document.getElementById('funnelStep2').textContent = f.step2;
+        document.getElementById('funnelStep3').textContent = f.step3;
+        document.getElementById('funnelConv2').textContent = f.conv2;
+        document.getElementById('funnelConv3').textContent = f.conv3;
+
+        document.querySelectorAll('.funnel-btn').forEach((btn) => {
+          const isActive = btn.dataset.funnel === activeFunnel;
+          btn.className = `funnel-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
+            isActive
+              ? 'bg-navy-900 text-white shadow-sm'
+              : 'text-slate-600 hover:text-navy-900'
+          }`;
+        });
+
+        funnelChart.data.datasets[0].data = f.values;
+        funnelChart.data.datasets[0].backgroundColor =
+          activeFunnel === 'warm'
+            ? ['#0B2239', '#1D4468', '#0D9488']
+            : ['#0F766E', '#14B8A6', '#0B2239'];
+        funnelChart.update();
+      }
+
+      // Staffing calculator logic (48 useful hours needed, 7h norm per manager)
+      const REQUIRED_HOURS = 48;
+      const NORM_HOURS = 7;
+
+      function renderStaffing(managers) {
+        const count = Math.max(4, Math.min(16, Number(managers) || 7));
+        const slider = document.getElementById('shiftSlider');
+        slider.value = count;
+        document.getElementById('shiftValue').textContent = count;
+
+        const totalCapacity = count * NORM_HOURS;
+        const loadPerManager = REQUIRED_HOURS / count;
+        const loadPct = Math.round((loadPerManager / NORM_HOURS) * 100);
+        const coveragePct = Math.round((totalCapacity / REQUIRED_HOURS) * 100);
+
+        document.getElementById('loadPerManager').textContent = `${loadPerManager.toFixed(2).replace('.', ',')} ч`;
+        document.getElementById('loadVsNorm').textContent = `${loadPct}% от нормы 7,0 ч/смену`;
+        document.getElementById('coverageShare').textContent = `${coveragePct}%`;
+        document.getElementById('capacityHours').textContent = `Суммарно ${totalCapacity} ч полезной работы`;
+
+        const badge = document.getElementById('statusBadge');
+        const note = document.getElementById('scenarioNote');
+
+        if (count <= 6) {
+          badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold self-start sm:self-auto bg-rose-100 text-rose-800 border border-rose-300';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-600"></span>Дефицит';
+          note.textContent = 'Нехватка часов: растёт очередь на первом касании и падает конверсия горячих заявок.';
+        } else if (count <= 9) {
+          badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold self-start sm:self-auto bg-mint-100 text-mint-700 border border-mint-300';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-mint-600"></span>Баланс';
+          note.textContent = 'Покрывает базовые 48 ч/день (7–9 чел.); для пиков запуска нужен внешний буфер.';
+        } else {
+          badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold self-start sm:self-auto bg-sky-100 text-sky-800 border border-sky-300';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-600"></span>Резерв';
+          note.textContent = 'Комфортный запас под вечерний пик (64%), отпуска и 2-дневные запуски.';
+        }
+
+        document.querySelectorAll('.shift-preset').forEach((btn) => {
+          const active = Number(btn.dataset.shift) === count;
+          btn.className = `shift-preset px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            active
+              ? 'border-navy-900 bg-navy-900 text-white'
+              : 'border-slate-300 bg-white hover:bg-slate-100 text-navy-900'
+          }`;
+        });
+      }
+
+      // Event bindings
+      document.querySelectorAll('.period-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePeriod = btn.dataset.period;
+          renderPeriod();
+        });
+      });
+
+      document.querySelectorAll('.funnel-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFunnel = btn.dataset.funnel;
+          renderFunnel();
+        });
+      });
+
+      document.getElementById('shiftSlider').addEventListener('input', (e) => {
+        renderStaffing(e.target.value);
+      });
+
+      document.querySelectorAll('.shift-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderStaffing(btn.dataset.shift);
+        });
+      });
+
+      // Modal controls
+      const modal = document.getElementById('recModal');
+      const openModal = () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.getElementById('copyFeedback').classList.add('hidden');
+      };
+
+      ['openRecBtnTop', 'openRecBtnHero', 'openRecBtnBottom'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', openModal);
+      });
+      ['closeRecBtn', 'closeRecBtnSecondary'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', closeModal);
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.getElementById('copyVerdictBtn').addEventListener('click', () => {
+        const text =
+          'NovaSkill: рекомендуем поэтапный гибридный переход к собственному отделу продаж. Поток вырос до 176 тёплых и 18 горячих обращений/день, 64% приходят вечером, а текущая медиана первого касания 8 ч 40 мин снижает конверсию. Базовая смена — ~7 чел. (48 ч / 7 ч), целевой штат с резервом под 2-дневные запуски — 14–16 чел. при сохранении аутсорсинга как пикового буфера.';
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          document.getElementById('copyFeedback').classList.remove('hidden');
+        } catch (err) {
+          document.getElementById('copyFeedback').textContent = 'Не удалось скопировать автоматически.';
+          document.getElementById('copyFeedback').classList.remove('hidden');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Initial render
+      renderPeriod();
+      renderFunnel();
+      renderStaffing(7);
+    })();
+  </script>
+</body>
+</html>
